@@ -1,6 +1,3 @@
-"""
-Main application entry point for Social Media Management System
-"""
 
 import streamlit as st
 import sys

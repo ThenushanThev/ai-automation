@@ -28,6 +28,13 @@ A comprehensive business automation platform built with Python and Streamlit, de
 - Social media posting scheduler
 - Analytics dashboard
 
+### 👥 Recruitment Automation
+- AI-powered resume screening and analysis
+- Automated interview scheduling with calendar integration
+- Intelligent candidate assessments
+- Comprehensive application tracking system
+- Pipeline analytics and reporting
+
 ### 🤖 Customer Support
 - AI-powered chatbot for customer inquiries
 - Automated response system
@@ -47,6 +54,7 @@ Task Automation/
 ├── customer_support/        # Chatbot and support automation
 ├── document_management/     # Document processing and storage
 ├── invoice/                # Invoice management and payment processing
+├── recruitment_automation/  # AI-powered recruitment system
 ├── reports/                # Analytics and reporting tools
 ├── social_media_management/ # Social media automation
 ├── sample_data/            # Sample datasets for testing

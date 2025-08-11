@@ -1,7 +1,3 @@
-"""
-Test Social Media Management System
-Simple test to verify all dependencies are working
-"""
 
 import sys
 import os
