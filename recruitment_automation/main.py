@@ -4,13 +4,16 @@ import sqlite3
 from datetime import datetime, timedelta
 import json
 import os
+import sys
 from typing import List, Dict, Any
 import hashlib
 
-from .resume_screener import ResumeScreener
-from .interview_scheduler import InterviewScheduler
-from .candidate_assessment import CandidateAssessment
-from .application_tracker import ApplicationTracker
+# Add the parent directory to sys.path to import our modules
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from recruitment_automation.resume_screener import ResumeScreener
+from recruitment_automation.interview_scheduler import InterviewScheduler
+from recruitment_automation.candidate_assessment import CandidateAssessment
 
 class RecruitmentAutomation:
     """Main recruitment automation system"""
@@ -20,7 +23,6 @@ class RecruitmentAutomation:
         self.resume_screener = ResumeScreener()
         self.interview_scheduler = InterviewScheduler()
         self.candidate_assessment = CandidateAssessment()
-        self.application_tracker = ApplicationTracker()
         self.init_database()
     
     def init_database(self):
@@ -108,20 +110,15 @@ class RecruitmentAutomation:
             page = st.selectbox(
                 "Select Module",
                 [
-                    "Dashboard",
                     "Job Postings",
                     "Resume Screening",
                     "Interview Scheduling", 
-                    "Candidate Assessment",
-                    "Application Tracking",
-                    "Analytics"
+                    "Candidate Assessment"
                 ]
             )
         
         # Route to different pages
-        if page == "Dashboard":
-            self.show_dashboard()
-        elif page == "Job Postings":
+        if page == "Job Postings":
             self.show_job_postings()
         elif page == "Resume Screening":
             self.show_resume_screening()
@@ -129,53 +126,6 @@ class RecruitmentAutomation:
             self.show_interview_scheduling()
         elif page == "Candidate Assessment":
             self.show_candidate_assessment()
-        elif page == "Application Tracking":
-            self.show_application_tracking()
-        elif page == "Analytics":
-            self.show_analytics()
-    
-    def show_dashboard(self):
-        """Main dashboard overview"""
-        col1, col2, col3, col4 = st.columns(4)
-        
-        # Get statistics
-        stats = self.get_recruitment_stats()
-        
-        with col1:
-            st.metric("Active Job Postings", stats["active_jobs"])
-        
-        with col2:
-            st.metric("Total Applications", stats["total_applications"])
-        
-        with col3:
-            st.metric("Scheduled Interviews", stats["scheduled_interviews"])
-        
-        with col4:
-            st.metric("Completed Assessments", stats["completed_assessments"])
-        
-        # Recent activity
-        st.subheader("Recent Activity")
-        recent_applications = self.get_recent_applications()
-        if not recent_applications.empty:
-            st.dataframe(recent_applications)
-        else:
-            st.info("No recent applications found.")
-        
-        # Quick actions
-        st.subheader("Quick Actions")
-        col1, col2, col3 = st.columns(3)
-        
-        with col1:
-            if st.button("Screen New Resumes", use_container_width=True):
-                st.switch_page("pages/resume_screening.py")
-        
-        with col2:
-            if st.button("Schedule Interviews", use_container_width=True):
-                st.switch_page("pages/interview_scheduling.py")
-        
-        with col3:
-            if st.button("Create Assessment", use_container_width=True):
-                st.switch_page("pages/candidate_assessment.py")
     
     def show_job_postings(self):
         """Job postings management"""
@@ -401,84 +351,9 @@ class RecruitmentAutomation:
                     st.success("Status updated successfully!")
                     st.rerun()
         else:
-            st.info("No applications found.")
-    
-    def show_analytics(self):
-        """Analytics and reporting"""
-        st.header("Recruitment Analytics")
-        
-        # Key metrics
-        col1, col2, col3 = st.columns(3)
-        
-        analytics_data = self.get_analytics_data()
-        
-        with col1:
-            st.metric("Avg. Time to Hire", f"{analytics_data['avg_time_to_hire']:.1f} days")
-        
-        with col2:
-            st.metric("Interview Success Rate", f"{analytics_data['interview_success_rate']:.1f}%")
-        
-        with col3:
-            st.metric("Assessment Avg. Score", f"{analytics_data['avg_assessment_score']:.1f}")
-        
-        # Charts
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            st.subheader("Applications by Month")
-            monthly_apps = self.get_monthly_applications()
-            if not monthly_apps.empty:
-                st.line_chart(monthly_apps.set_index('month')['count'])
-        
-        with col2:
-            st.subheader("Top Job Positions")
-            top_jobs = self.get_top_job_applications()
-            if not top_jobs.empty:
-                st.bar_chart(top_jobs.set_index('title')['applications'])
+            st.info("No candidates selected.")
     
     # Helper methods
-    def get_recruitment_stats(self):
-        """Get recruitment statistics"""
-        conn = sqlite3.connect(self.db_path)
-        
-        stats = {}
-        stats["active_jobs"] = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM job_postings WHERE status = 'active'", 
-            conn
-        ).iloc[0]['count']
-        
-        stats["total_applications"] = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM candidates", 
-            conn
-        ).iloc[0]['count']
-        
-        stats["scheduled_interviews"] = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM interviews WHERE status = 'scheduled'", 
-            conn
-        ).iloc[0]['count']
-        
-        stats["completed_assessments"] = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM assessments", 
-            conn
-        ).iloc[0]['count']
-        
-        conn.close()
-        return stats
-    
-    def get_recent_applications(self):
-        """Get recent applications"""
-        conn = sqlite3.connect(self.db_path)
-        query = '''
-            SELECT c.name, c.email, j.title, c.application_date, c.status
-            FROM candidates c
-            JOIN job_postings j ON c.job_id = j.id
-            ORDER BY c.application_date DESC
-            LIMIT 10
-        '''
-        recent_apps = pd.read_sql_query(query, conn)
-        conn.close()
-        return recent_apps
-    
     def get_job_postings(self):
         """Get all job postings"""
         conn = sqlite3.connect(self.db_path)
@@ -604,67 +479,7 @@ class RecruitmentAutomation:
         
         conn.commit()
         conn.close()
-    
-    def get_analytics_data(self):
-        """Get analytics data"""
-        conn = sqlite3.connect(self.db_path)
         
-        # Average time to hire (placeholder)
-        avg_time_to_hire = 15.5
-        
-        # Interview success rate
-        total_interviews = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM interviews", conn
-        ).iloc[0]['count']
-        
-        successful_interviews = pd.read_sql_query(
-            "SELECT COUNT(*) as count FROM interviews WHERE status = 'completed'", conn
-        ).iloc[0]['count']
-        
-        interview_success_rate = (successful_interviews / total_interviews * 100) if total_interviews > 0 else 0
-        
-        # Average assessment score
-        avg_score_result = pd.read_sql_query(
-            "SELECT AVG(score) as avg_score FROM assessments", conn
-        )
-        avg_assessment_score = avg_score_result.iloc[0]['avg_score'] if avg_score_result.iloc[0]['avg_score'] else 0
-        
-        conn.close()
-        
-        return {
-            'avg_time_to_hire': avg_time_to_hire,
-            'interview_success_rate': interview_success_rate,
-            'avg_assessment_score': avg_assessment_score
-        }
-    
-    def get_monthly_applications(self):
-        """Get monthly application data"""
-        conn = sqlite3.connect(self.db_path)
-        query = '''
-            SELECT strftime('%Y-%m', application_date) as month, COUNT(*) as count
-            FROM candidates
-            GROUP BY strftime('%Y-%m', application_date)
-            ORDER BY month
-        '''
-        monthly_apps = pd.read_sql_query(query, conn)
-        conn.close()
-        return monthly_apps
-    
-    def get_top_job_applications(self):
-        """Get top job applications"""
-        conn = sqlite3.connect(self.db_path)
-        query = '''
-            SELECT j.title, COUNT(c.id) as applications
-            FROM job_postings j
-            LEFT JOIN candidates c ON j.id = c.job_id
-            GROUP BY j.id, j.title
-            ORDER BY applications DESC
-            LIMIT 10
-        '''
-        top_jobs = pd.read_sql_query(query, conn)
-        conn.close()
-        return top_jobs
-
 if __name__ == "__main__":
     recruitment_system = RecruitmentAutomation()
     recruitment_system.run_dashboard()

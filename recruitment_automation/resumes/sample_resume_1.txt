@@ -1,0 +1,37 @@
+John Smith
+Software Engineer
+
+Contact Information:
+Email: john.smith@email.com
+Phone: (555) 123-4567
+Location: New York, NY
+
+Summary:
+Experienced software engineer with 5+ years of experience in Python, JavaScript, and React. 
+Strong background in web development and database management.
+
+Skills:
+- Programming Languages: Python, JavaScript, Java, C++
+- Web Technologies: React, Node.js, HTML, CSS
+- Databases: MySQL, PostgreSQL, MongoDB
+- Tools: Git, Docker, AWS, Jenkins
+
+Experience:
+Senior Software Engineer | Tech Corp | 2021-2024
+- Developed and maintained web applications using React and Node.js
+- Implemented RESTful APIs and microservices architecture
+- Led a team of 3 junior developers
+- Improved application performance by 40%
+
+Software Engineer | StartupXYZ | 2019-2021
+- Built full-stack web applications using Python Django
+- Worked with PostgreSQL databases
+- Implemented automated testing and CI/CD pipelines
+
+Education:
+Bachelor of Science in Computer Science
+University of Technology, 2019
+
+Certifications:
+- AWS Certified Solutions Architect
+- Python Professional Certification
